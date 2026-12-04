@@ -32,9 +32,13 @@ namespace MagicTraining
                 if (t.GetComponent<SpellTarget>() == null) t.gameObject.AddComponent<SpellTarget>();
             }
         }
+        // Any spell that hits a collider raises this (used by DragonEnemy).
+        public static event System.Action<Collider> ColliderHit;
+
         public static void HitCollider(Collider c)
         {
             if (c == null) return;
+            ColliderHit?.Invoke(c);
             var target = c.GetComponentInParent<SpellTarget>();
             if (target != null) target.Hit();
         }
