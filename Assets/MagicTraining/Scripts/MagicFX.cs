@@ -486,7 +486,6 @@ namespace MagicTraining
             sizeMul = Mathf.Max(1f, sizeMul);
             float s = Mathf.Lerp(0.6f, 1.5f, power) * sizeMul;
             float cnt = Mathf.Lerp(0.6f, 1.5f, power) * Mathf.Sqrt(sizeMul);
-            SpellTarget.HitArea(pos, 0.35f * sizeMul);
             if (normal.sqrMagnitude < 0.001f) normal = Vector3.up;
             var root = FxRoot("Fire Impact", pos + normal * 0.03f, Quaternion.LookRotation(normal), 3.5f);
 
@@ -1595,7 +1594,6 @@ namespace MagicTraining
         {
             power = Mathf.Clamp01(power);
             float s = Mathf.Lerp(0.6f, 1.3f, power);
-            SpellTarget.HitArea(pos, 0.35f);
             if (normal.sqrMagnitude < 0.001f) normal = Vector3.up;
             var root = FxRoot("Ice Impact", pos + normal * 0.02f, Quaternion.LookRotation(normal), 3.5f);
 
@@ -2060,7 +2058,6 @@ namespace MagicTraining
         {
             power = Mathf.Clamp01(power);
             float s = Mathf.Lerp(0.6f, 1.5f, power);
-            SpellTarget.HitArea(pos, 0.4f);
             if (normal.sqrMagnitude < 0.001f) normal = Vector3.up;
             var root = FxRoot("Thunder Impact", pos + normal * 0.03f, Quaternion.LookRotation(normal), 3f);
 

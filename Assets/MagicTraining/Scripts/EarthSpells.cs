@@ -242,7 +242,7 @@ namespace MagicTraining
                 Vector3 off = col.bounds.center - c;
                 off.y = 0f;
                 if (Mathf.Abs(off.magnitude - r) > 0.8f) continue;
-                SpellTarget.HitCollider(col);
+                SpellTarget.HitCollider(col, 10);
                 if (rb == null || rb.isKinematic || !hit.Add(rb)) continue;
                 if (ignoreRoot != null && rb.transform.IsChildOf(ignoreRoot)) continue;
                 rb.AddForce(off.normalized * 6f + Vector3.up * 4f, ForceMode.VelocityChange);
@@ -344,7 +344,7 @@ namespace MagicTraining
                 foreach (var col in Physics.OverlapBox(c, half, transform.rotation, ~0, QueryTriggerInteraction.Ignore))
                 {
                     var rb = col.attachedRigidbody;
-                    SpellTarget.HitCollider(col);
+                    SpellTarget.HitCollider(col, 6);
                     if (rb == null || rb.isKinematic || !pushed.Add(rb)) continue;
                     if (ignoreRoot != null && rb.transform.IsChildOf(ignoreRoot)) continue;
                     float sgn = Vector3.Dot(rb.worldCenterOfMass - c, side) >= 0f ? 1f : -1f;
@@ -452,6 +452,7 @@ namespace MagicTraining
         Transform ignoreRoot;
         Vector3 tilt;
         float life, t, sy, riseTime, pushUp;
+        int damage;
         bool pushed;
         readonly HashSet<Rigidbody> seen = new HashSet<Rigidbody>();
 
@@ -468,6 +469,7 @@ namespace MagicTraining
             r.life = life;
             r.pushUp = pushUp;
             r.riseTime = riseTime;
+            r.damage = Mathf.RoundToInt(Mathf.Lerp(4f, 20f, Mathf.InverseLerp(0.1f, 0.6f, size)));
             r.model = new GameObject("Model").transform;
             r.model.SetParent(go.transform, false);
             r.model.gameObject.AddComponent<MeshFilter>().sharedMesh = RandomRockMesh;
@@ -505,7 +507,7 @@ namespace MagicTraining
             Vector3 c = transform.position + transform.up * (sy * 0.5f);
             foreach (var col in Physics.OverlapSphere(c, r, ~0, QueryTriggerInteraction.Ignore))
             {
-                SpellTarget.HitCollider(col);
+                SpellTarget.HitCollider(col, damage);
                 var rb = col.attachedRigidbody;
                 if (rb == null || rb.isKinematic || !seen.Add(rb)) continue;
                 if (ignoreRoot != null && rb.transform.IsChildOf(ignoreRoot)) continue;

@@ -339,6 +339,8 @@ namespace MagicTraining
             dead = true;
             float p = Mathf.Lerp(0.35f, 1f, charge);
             SpawnImpact(point, normal, p, grow);
+            float g01 = Mathf.InverseLerp(1f, maxGrow, grow);
+            SpellTarget.HitArea(point, 0.35f * grow, Mathf.RoundToInt(Mathf.Lerp(12f, 30f, charge) * Mathf.Lerp(1f, 2.7f, g01)));
             PushBodies(point, Mathf.Lerp(1f, 2.8f, p) * grow, Mathf.Lerp(2.5f, 8f, p) * grow, ignoreRoot);
             DetachPS(flames, 1f);
             DetachPS(embers, 1.3f);
@@ -852,6 +854,7 @@ namespace MagicTraining
             dead = true;
             float p = Mathf.Max(power, 0.25f);
             SpawnImpact(point, normal, hitSomething ? p : p * 0.6f);
+            SpellTarget.HitArea(point, 0.35f, Mathf.RoundToInt(Mathf.Lerp(10f, 45f, power)));
             PushBodies(point, p);
             Detach(flames, 1.5f);
             Detach(embers, 2f);

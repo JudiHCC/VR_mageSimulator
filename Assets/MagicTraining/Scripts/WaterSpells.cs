@@ -17,8 +17,6 @@ namespace MagicTraining
         public float flightGravity = 2.5f;
         public float returnAfter = 8f;
 
-        [Header("Hechizos")]
-        public bool waterSpells = false;
         [Header("Golpe al suelo (campo de agua)")]
         public float minStrikeSpeed = 0.9f;
         public float fullStrikeSpeed = 3.5f;
@@ -28,7 +26,6 @@ namespace MagicTraining
         bool strikeArmed;
         float nextStrike, stuckDuration = 0.35f;
 
-        public static bool WaterSpells => IsHeld && Instance.waterSpells;
 
         public Vector3 ButtPosition => transform.position;
         Vector3 LowEnd => ButtPosition.y <= TipPosition.y ? ButtPosition : TipPosition;
@@ -320,7 +317,6 @@ namespace MagicTraining
             return near;
         }
 
-
         void UpdateSecondHand(MagicRig rig)
         {
             var other = rig.Other(holderHand);
@@ -431,8 +427,9 @@ namespace MagicTraining
             stuckT = 0f;
             stuckDuration = 0.35f;
             if (normal.y > 0.6f) WaterWhirlpool.Create(point, normal, ignore);
-            SpellTarget.HitCollider(col);
-            SpellTarget.HitArea(point, 0.5f);
+            int dmg = Mathf.RoundToInt(Mathf.Lerp(15f, 40f, Mathf.InverseLerp(4f, 16f, velocity.magnitude)));
+            SpellTarget.HitCollider(col, dmg);
+            SpellTarget.HitArea(point, 0.5f, dmg);
             SpawnSplash(point, 1.3f, 0.9f);
             var rb = col != null ? col.attachedRigidbody : null;
             if (rb != null && !rb.isKinematic && !(ignore != null && rb.transform.IsChildOf(ignore)))
@@ -526,7 +523,7 @@ namespace MagicTraining
 
         void CheckStrike(float dt, MagicRig rig)
         {
-            if (dt <= 0f || waterSpells) return;
+            if (dt <= 0f) return;
             Vector3 tip = LowEnd;
             Vector3 vel = (tip - lastButt) / dt;
             lastButt = tip;
@@ -952,7 +949,7 @@ namespace MagicTraining
                     pushDir = d > 0.01f ? off / d : Vector3.forward;
                     if (arcMode && Vector3.Angle(pushDir, dir) > arcHalf * Mathf.Rad2Deg + 5f) continue;
                 }
-                SpellTarget.HitCollider(c);
+                SpellTarget.HitCollider(c, Mathf.RoundToInt(4f * height));
                 var rb = c.attachedRigidbody;
                 if (rb == null || rb.isKinematic || !frameSet.Add(rb)) continue;
                 if (ignoreRoot != null && rb.transform.IsChildOf(ignoreRoot)) continue;
@@ -1281,8 +1278,9 @@ namespace MagicTraining
         {
             dead = true;
             float size = Mathf.Lerp(0.5f, 1.8f, length / 3.5f);
-            SpellTarget.HitCollider(col);
-            SpellTarget.HitArea(point, 0.3f + radius);
+            int dmg = Mathf.RoundToInt(8f + 9f * length);
+            SpellTarget.HitCollider(col, dmg);
+            SpellTarget.HitArea(point, 0.3f + radius, dmg);
             SpawnSplash(point, size, Mathf.Lerp(0.5f, 1f, size / 1.8f));
             var rb = col != null ? col.attachedRigidbody : null;
             if (rb != null && !rb.isKinematic && !(ignoreRoot != null && rb.transform.IsChildOf(ignoreRoot)))

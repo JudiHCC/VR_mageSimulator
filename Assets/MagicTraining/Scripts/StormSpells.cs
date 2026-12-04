@@ -363,7 +363,9 @@ namespace MagicTraining
                 FindGround(p, ignoreRoot, floorY, out Vector3 g, out Vector3 n);
                 Vector3 sky = new Vector3(g.x + Random.Range(-1.5f, 1.5f), skyY, g.z + Random.Range(-1.5f, 1.5f));
                 StormBolt.Spawn(sky, g);
-                SpawnThunderImpact(g, n, big ? 1f : (fired == 0 ? 0.9f : 0.65f), ignoreRoot);
+                float bp = big ? 1f : (fired == 0 ? 0.9f : 0.65f);
+                SpawnThunderImpact(g, n, bp, ignoreRoot);
+                SpellTarget.HitArea(g, 0.4f, Mathf.RoundToInt(35f * bp));
                 if (StormClouds.Current != null) StormClouds.Current.Flash(false);
                 fired++;
             }

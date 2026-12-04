@@ -32,20 +32,19 @@ namespace MagicTraining
                 if (t.GetComponent<SpellTarget>() == null) t.gameObject.AddComponent<SpellTarget>();
             }
         }
-        // Any spell that hits a collider raises this (used by DragonEnemy).
-        public static event System.Action<Collider> ColliderHit;
+        public static event System.Action<Collider, int> ColliderHit;
 
-        public static void HitCollider(Collider c)
+        public static void HitCollider(Collider c, int damage = 10)
         {
             if (c == null) return;
-            ColliderHit?.Invoke(c);
+            ColliderHit?.Invoke(c, damage);
             var target = c.GetComponentInParent<SpellTarget>();
             if (target != null) target.Hit();
         }
-        public static void HitArea(Vector3 point, float radius)
+        public static void HitArea(Vector3 point, float radius, int damage = 10)
         {
             foreach (var c in Physics.OverlapSphere(point, radius, ~0, QueryTriggerInteraction.Collide))
-                HitCollider(c);
+                HitCollider(c, damage);
         }
         void Awake()
         {

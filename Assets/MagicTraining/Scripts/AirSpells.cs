@@ -298,6 +298,8 @@ namespace MagicTraining
         bool dead;
         readonly Vector3[] arc = new Vector3[17];
 
+        int SlashDamage => Mathf.RoundToInt(Mathf.Lerp(8f, 16f, Mathf.InverseLerp(0.6f, 1.1f, size)));
+
         public static AirSlash Create(Vector3 pos, Vector3 travelDir, Vector3 slashDir, float size, Transform ignoreRoot)
         {
             travelDir = travelDir.normalized;
@@ -403,7 +405,7 @@ namespace MagicTraining
                 var rb = c.attachedRigidbody;
                 if (rb == null || rb.isKinematic) continue;
                 if (ignoreRoot != null && rb.transform.IsChildOf(ignoreRoot)) continue;
-                SpellTarget.HitCollider(c);
+                SpellTarget.HitCollider(c, SlashDamage);
                 rb.AddForce(dir * 9f + Vector3.up * 2f, ForceMode.VelocityChange);
                 rb.AddTorque(Random.insideUnitSphere * 6f, ForceMode.VelocityChange);
             }
@@ -411,7 +413,7 @@ namespace MagicTraining
 
         void Hit(Vector3 point, Vector3 normal, Collider col, Vector3 dir)
         {
-            SpellTarget.HitCollider(col);
+            SpellTarget.HitCollider(col, SlashDamage);
             var rb = col != null ? col.attachedRigidbody : null;
             if (rb != null && !rb.isKinematic && !(ignoreRoot != null && rb.transform.IsChildOf(ignoreRoot)))
                 rb.AddForceAtPosition(dir * 10f + Vector3.up * 2f, point, ForceMode.VelocityChange);
@@ -565,7 +567,7 @@ namespace MagicTraining
             float step = speed * dt;
             if (CastIgnoring(transform.position, dir, step, r, ignoreRoot, out Vector3 point, out Vector3 normal, out Collider col))
             {
-                SpellTarget.HitCollider(col);
+                SpellTarget.HitCollider(col, 18);
                 Burst(point, normal);
                 return;
             }
@@ -583,7 +585,7 @@ namespace MagicTraining
                 var rb = col.attachedRigidbody;
                 if (rb == null || rb.isKinematic) continue;
                 if (ignoreRoot != null && rb.transform.IsChildOf(ignoreRoot)) continue;
-                if (carried.Add(rb)) SpellTarget.HitCollider(col);
+                if (carried.Add(rb)) SpellTarget.HitCollider(col, 18);
             }
             foreach (var rb in carried)
             {
@@ -928,7 +930,7 @@ namespace MagicTraining
             frameSet.Clear();
             foreach (var c in Physics.OverlapCapsule(basePos, basePos + Vector3.up * H, R * 1.4f, ~0, QueryTriggerInteraction.Ignore))
             {
-                SpellTarget.HitCollider(c);
+                SpellTarget.HitCollider(c, Mathf.RoundToInt(Mathf.Lerp(2f, 5f, power)));
                 var rb = c.attachedRigidbody;
                 if (rb == null || rb.isKinematic || !frameSet.Add(rb)) continue;
                 if (ignoreRoot != null && rb.transform.IsChildOf(ignoreRoot)) continue;

@@ -386,7 +386,7 @@ namespace MagicTraining
             hitLight.intensity = (hit ? Random.Range(2f, 4.5f) : 0.8f) * fade;
             hitBuzz.volume = hit ? 0.4f : 0.08f;
 
-            if (hit) SpellTarget.HitCollider(col);
+            if (hit) SpellTarget.HitCollider(col, 5);
 
             var direct = col != null ? col.attachedRigidbody : null;
             if (hit && direct != null && !direct.isKinematic && !IsRig(direct))
@@ -807,6 +807,7 @@ namespace MagicTraining
             if (dead) return;
             dead = true;
             SpawnThunderImpact(point, normal, power, ignoreRoot);
+            SpellTarget.HitArea(point, 0.4f, Mathf.RoundToInt(Mathf.Lerp(10f, 40f, Mathf.InverseLerp(0.35f, 1f, power))));
             DetachPS(shed, 0.6f);
             DetachTrail(trail);
             DetachTrail(trailCore);

@@ -471,6 +471,7 @@ namespace MagicTraining
             dead = true;
             All.Remove(this);
             SpawnIceImpact(point, normal, 1f);
+            SpellTarget.HitArea(point, 0.35f, Mathf.RoundToInt(Mathf.Lerp(12f, 32f, Mathf.InverseLerp(0.8f, 1.6f, length))));
             var rb = col != null ? col.attachedRigidbody : null;
             if (rb != null && !(ignoreRoot != null && rb.transform.IsChildOf(ignoreRoot)))
                 FrozenBody.Freeze(rb, freezeTime);
@@ -709,7 +710,6 @@ namespace MagicTraining
         {
             float now = Time.time;
             if (Trident.IsHeld && h.Position.y > rig.Head.position.y - 0.05f) { sw.active = false; sw.armed = false; return; }
-            if (Trident.IsHeldBy(h) && !Trident.WaterSpells) { sw.active = false; sw.armed = false; return; }
             Vector3 v = h.velocity;
             Vector3 hv = new Vector3(v.x, 0f, v.z);
             float speed = hv.magnitude;
@@ -728,10 +728,10 @@ namespace MagicTraining
             floorY = rig.IgnoreRoot != null ? rig.IgnoreRoot.position.y : head.position.y - 1.6f;
             return new Vector3(head.position.x, floorY, head.position.z);
         }
-        static void GroundCircle(MagicRig rig, Vector3 feet, float floorY, float size)
+        static void GroundCircle(MagicRig rig, Vector3 feet, float floorY, float size, bool water)
         {
             FindGround(feet, rig.IgnoreRoot, floorY, out Vector3 g, out Vector3 n);
-            var element = Trident.WaterSpells ? MagicCircle.Element.Water : MagicCircle.Element.Ice;
+            var element = water ? MagicCircle.Element.Water : MagicCircle.Element.Ice;
             MagicCircle.Flash(g + n * 0.03f, Quaternion.LookRotation(n), size, element, 0.7f, 2f);
         }
 
@@ -752,8 +752,9 @@ namespace MagicTraining
         {
             float k = Strength(speed);
             Vector3 feet = Feet(rig, out float floorY);
-            GroundCircle(rig, feet, floorY, 1.3f);
-            if (Trident.WaterSpells)
+            bool water = Trident.IsHeldBy(left ? rig.L : rig.R);
+            GroundCircle(rig, feet, floorY, 1.3f, water);
+            if (water)
             {
                 float pw = Trident.Power;
                 Tsunami.CreateArc(Ground(rig, feet, floorY), LookDir(rig), 20f * Mathf.Lerp(1f, pw, 0.5f), Mathf.Lerp(1.3f, 1.7f, k) * pw, 1f,
@@ -769,8 +770,9 @@ namespace MagicTraining
         {
             float k = Strength(speed);
             Vector3 feet = Feet(rig, out float floorY);
-            GroundCircle(rig, feet, floorY, 2f);
-            if (Trident.WaterSpells)
+            bool water = Trident.IsHeld;
+            GroundCircle(rig, feet, floorY, 2f, water);
+            if (water)
             {
                 float pw = Trident.Power;
                 var wave = Tsunami.CreateArc(Ground(rig, feet, floorY), LookDir(rig), 35f * Mathf.Lerp(1f, pw, 0.5f), Mathf.Lerp(2f, 2.6f, k) * pw, 1.2f,
@@ -790,8 +792,9 @@ namespace MagicTraining
         {
             float k = Strength(speed);
             Vector3 feet = Feet(rig, out float floorY);
-            GroundCircle(rig, feet, floorY, 3.2f);
-            if (Trident.WaterSpells)
+            bool water = Trident.IsHeld;
+            GroundCircle(rig, feet, floorY, 3.2f, water);
+            if (water)
             {
                 float pw = Trident.Power;
                 Tsunami.CreateRing(Ground(rig, feet, floorY), Mathf.Lerp(1.2f, 1.6f, k) * pw, 0.9f, Mathf.Lerp(8f, 11f, k) * Mathf.Lerp(1f, pw, 0.6f), rig.IgnoreRoot);
@@ -900,7 +903,7 @@ namespace MagicTraining
             var seen = new HashSet<Rigidbody>();
             foreach (var c in Physics.OverlapCapsule(a, b, 0.45f, ~0, QueryTriggerInteraction.Ignore))
             {
-                SpellTarget.HitCollider(c);
+                SpellTarget.HitCollider(c, Mathf.RoundToInt(3f + 4f * height));
                 var rb = c.attachedRigidbody;
                 if (rb == null || rb.isKinematic || !seen.Add(rb)) continue;
                 if (ignoreRoot != null && rb.transform.IsChildOf(ignoreRoot)) continue;
@@ -1050,7 +1053,7 @@ namespace MagicTraining
         Vector3 velocity;
         TrailRenderer trail;
         bool sound;
-        float life, spin;
+        float life, spin, size;
 
         public static Icicle Spawn(Vector3 pos, float size, float startSpeed, Transform ignoreRoot, bool sound)
         {
@@ -1061,6 +1064,7 @@ namespace MagicTraining
             ic.velocity = Vector3.down * startSpeed;
             ic.sound = sound;
             ic.spin = Random.Range(-90f, 90f);
+            ic.size = size;
             ic.Build(size);
             return ic;
         }
@@ -1104,7 +1108,7 @@ namespace MagicTraining
 
         void Shatter(Vector3 point, Vector3 normal, Collider col)
         {
-            SpellTarget.HitCollider(col);
+            SpellTarget.HitCollider(col, Mathf.Max(2, Mathf.RoundToInt(3f * size)));
             SpawnIcicleImpact(point, normal, sound);
             var rb = col != null ? col.attachedRigidbody : null;
             if (rb != null && !(ignoreRoot != null && rb.transform.IsChildOf(ignoreRoot)))
