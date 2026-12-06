@@ -7,14 +7,19 @@ namespace MagicTraining
 {
     public class SpellTarget : MonoBehaviour
     {
-        public Vector3 minPosition = new Vector3(-6f, 1f, 5f);
-        public Vector3 maxPosition = new Vector3(6f, 3f, 10f);
+        public string arenaName = "ArenaMagia";
+        public Vector3 center;
+        public float minDistance = 5f;
+        public float maxDistance = 12f;
+        public float minHeight = 2f;
+        public float maxHeight = 4f;
         public float cooldown = 0.3f;
         public float minJump = 1.5f;
         public int hits;
         Vector3 baseScale;
         float lastHit = -10f, popT = 1f;
         Rigidbody rb;
+        float tiltX, tiltZ;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Bootstrap()
@@ -50,6 +55,37 @@ namespace MagicTraining
         {
             baseScale = transform.localScale;
             rb = GetComponent<Rigidbody>();
+            Vector3 e = transform.eulerAngles;
+            tiltX = e.x;
+            tiltZ = e.z;
+            FindArenaCenter();
+            FaceCenter();
+        }
+        void FindArenaCenter()
+        {
+            var arena = string.IsNullOrEmpty(arenaName) ? null : GameObject.Find(arenaName);
+            if (arena == null) return;
+            var rends = arena.GetComponentsInChildren<Renderer>();
+            if (rends.Length == 0) { center = arena.transform.position; return; }
+            Bounds b = rends[0].bounds;
+            for (int i = 1; i < rends.Length; i++) b.Encapsulate(rends[i].bounds);
+            center = b.center;
+        }
+        Vector3 RandomPoint()
+        {
+            float a = Random.Range(0f, Mathf.PI * 2f);
+            float r = Random.Range(minDistance, maxDistance);
+            return new Vector3(center.x + Mathf.Cos(a) * r, Random.Range(minHeight, maxHeight), center.z + Mathf.Sin(a) * r);
+        }
+        void FaceCenter()
+        {
+            Vector3 d = center - transform.position;
+            d.y = 0f;
+            if (d.sqrMagnitude < 0.0001f) return;
+            float yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+            Quaternion rot = Quaternion.Euler(tiltX, yaw, tiltZ);
+            transform.rotation = rot;
+            if (rb != null) rb.rotation = rot;
         }
         public void Hit()
         {
@@ -60,9 +96,7 @@ namespace MagicTraining
             Vector3 to = from;
             for (int i = 0; i < 10; i++)
             {
-                to = new Vector3(Random.Range(minPosition.x, maxPosition.x),
-                                 Random.Range(minPosition.y, maxPosition.y),
-                                 Random.Range(minPosition.z, maxPosition.z));
+                to = RandomPoint();
                 if (Vector3.Distance(to, from) >= minJump) break;
             }
             SpawnTeleportPoof(from, true);
@@ -72,6 +106,7 @@ namespace MagicTraining
                 rb.position = to;
             }
             transform.position = to;
+            FaceCenter();
             SpawnTeleportPoof(to, false);
             popT = 0f;
             transform.localScale = Vector3.zero;

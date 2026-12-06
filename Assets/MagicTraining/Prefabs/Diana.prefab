@@ -307,8 +307,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 657dcc44f1fe3b84e961fe4d39645773, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MagicTraining.SpellTarget
-  minPosition: {x: -6, y: 1, z: 5}
-  maxPosition: {x: 6, y: 3, z: 10}
+  arenaName: ArenaMagia
+  center: {x: 0, y: 0, z: 0}
+  minDistance: 5
+  maxDistance: 12
+  minHeight: 2
+  maxHeight: 4
   cooldown: 0.3
   minJump: 1.5
   hits: 0
